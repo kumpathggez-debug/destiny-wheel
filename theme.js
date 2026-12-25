@@ -568,7 +568,7 @@ addEventListener('keydown',e=>{if(!ended){e.stopImmediatePropagation();if((e.key
 const pageReady=new Promise(r=>document.readyState==='loading'?addEventListener('DOMContentLoaded',r):r());
 (async()=>{
   const cap=ms=>new Promise(r=>setTimeout(r,ms));
-  setP(.1);await Promise.race([Promise.all([pageReady,fontReady,document.fonts.load('600 16px Prompt').catch(()=>{})]),cap(8000)]);await pageReady;
+  setP(.1);await Promise.race([Promise.all([pageReady,fontReady,...[400,600,800].map(w=>document.fonts.load(w+' 16px Prompt','กA').catch(()=>{}))]),cap(8000)]);await pageReady;
   setP(.35,'กำลังโหลดเสียง');$1('.btn').classList.add('on');   /* the game itself is ready: the rest can finish in the background */
   try{   /* sounds: the game's own loader; they are the only big files needed before playing */
     loadBuildup();

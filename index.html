@@ -1423,15 +1423,14 @@ $('#setBtn').onclick=openSet;
 /* vertical recording mode (TikTok 9:16): the whole game fits inside one centred portrait frame */
 let toastT=null;
 function toast(msg,ms){const t=$('#toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||3500)}
-function setVmode(on,quiet){
+function setVmode(on){
   document.body.classList.toggle('vmode',on);
   $('#vmodeBtn').setAttribute('aria-pressed',on);$('#vmodeBtn2').textContent=on?'🖥️ ออกจากโหมดแนวตั้ง':'📱 โหมดอัดคลิปแนวตั้ง (TikTok)';
   try{localStorage.setItem('dw_vmode',on?'1':'0')}catch(e){}
   requestAnimationFrame(()=>sizeCanvas()); /* the wheel canvas follows its new size */
-  if(!quiet) toast(on?'📱 โหมดแนวตั้ง 9:16 — อัดหน้าจอเฉพาะกรอบตรงกลาง<br><span class="muted">เว้นขอบบน-ล่างไว้ให้ปุ่มและแคปชันของ TikTok แล้ว</span>':'🖥️ กลับเป็นโหมดปกติ');
 }
 $('#vmodeBtn').onclick=$('#vmodeBtn2').onclick=()=>setVmode(!document.body.classList.contains('vmode'));
-try{if(localStorage.getItem('dw_vmode')==='1') setVmode(true,true)}catch(e){}
+try{if(localStorage.getItem('dw_vmode')==='1') setVmode(true)}catch(e){}
 function beep(freq,dur,vol,type){
   if(muted) return;
   try{
@@ -1449,7 +1448,7 @@ const hitS=()=>beep(140,.08,.06,'sawtooth');
 /* ---------- synthesized sound effects for the stat cutscene (no audio files) ---------- */
 let noiseBuf=null;
 /* the audio context; a context the browser left suspended (created before any tap) is woken up on every use */
-const ac=()=>{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended') actx.resume().catch(()=>{});return actx};
+const ac=()=>{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running') actx.resume().catch(()=>{});return actx};   /* iPhone says 'interrupted' after a call or a locked screen */
 function noise(){
   if(!noiseBuf){const a=ac();noiseBuf=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   return noiseBuf;
@@ -1588,6 +1587,8 @@ function sizeCanvas(){
   cv.width=Math.round(s*d);cv.height=Math.round(s*d);drawWheel();
 }
 window.addEventListener('resize',sizeCanvas);
+/* a letter shape that arrives after the wheel was drawn (iPhone draws nothing until then): draw it again */
+document.fonts.addEventListener('loadingdone',()=>{W.cache=null;drawWheel()});
 /* The slices and labels (Thai text + emoji + text shadow) are expensive to draw,
    so they're rendered once into an offscreen canvas; each animation frame only
    rotates that image. */
@@ -1613,13 +1614,14 @@ function renderWheelImage(S){
   W.items.forEach((it,i)=>{
     const [a,b]=W.angles[i],ang=b-a;
     if(ang<0.045) return;
-    const fs=Math.min(15*d,Math.max(8*d,ang*R*0.42));
+    let fs=Math.min(15*d,Math.max(8*d,ang*R*0.42));const font=()=>ctx.font=`600 ${fs}px FWI,Prompt, system-ui, sans-serif`;
     ctx.save();ctx.rotate((a+b)/2);
-    ctx.font=`600 ${fs}px FWI,Prompt, system-ui, sans-serif`;
+    font();
     ctx.textAlign='right';ctx.textBaseline='middle';
     ctx.fillStyle=it.locked?'rgba(255,255,255,.3)':it.dark?'#15151a':'#fff';
     if(!it.dark&&!it.locked){ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=3*d;}
-    let t=it.label;const maxW=R*0.64;
+    let t=it.label;const maxW=R*0.64,w=ctx.measureText(t).width;
+    if(w>maxW){fs=Math.max(8*d,fs*maxW/w*.99);font()}   /* long names: smaller letters first, cut only if still too long */
     if(ctx.measureText(t).width>maxW){while(t.length>2&&ctx.measureText(t+'…').width>maxW)t=t.slice(0,-1);t+='…';}
     ctx.fillText(t,R-10*d,0);ctx.restore();
   });

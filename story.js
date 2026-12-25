@@ -1277,11 +1277,22 @@ function clip(k,v=1){const [d,vol]=CLIP[k];playFileSeg('s_'+k,0,d,vol*v)||muted|
 /* background sound: bgm(file name) = what should be heard now, bgm() = nothing. Files are all 40 s long (not read from the file: some servers hide it); the next copy fades in over the end of the last one */
 
 let bgWant='',bgL=[],bgT=0;const bgBad=new Set();
+/* iPhones ignore <audio>.volume (always full blast), so online the file is decoded and played through a volume knob of our own. Same handles as an <audio> element */
+const bgBuf=new Map();
+function bgLoad(n){if(!bgBuf.has(n)){if(bgBuf.size>2) bgBuf.delete(bgBuf.keys().next().value);
+  bgBuf.set(n,fetch(`sfx/story/${n}.mp3`).then(r=>{if(!r.ok) throw r.status;return r.arrayBuffer()}).then(b=>ac().decodeAudioData(b)).catch(()=>{bgBuf.delete(n);bgBad.add(n)}))}return bgBuf.get(n)}
+function bgEl(n){
+  if(FILE_MODE){const el=new Audio(`sfx/story/${n}.mp3`);el.volume=0;el.onerror=()=>bgBad.add(n);return el}
+  let s=null,g=null,T=0,v=0,dead=false;
+  return {paused:true,ended:false,get currentTime(){return s?actx.currentTime-T:0},set volume(x){v=x;if(g) g.gain.setTargetAtTime(x,actx.currentTime,.03)},
+    async play(){const b=await bgLoad(n),a=ac();if(!b||dead||s||a.state!=='running') return;s=a.createBufferSource();g=a.createGain();s.buffer=b;g.gain.value=v;s.connect(g);_connect.call(g,a.destination);s.onended=()=>this.ended=true;s.start();T=a.currentTime;this.paused=false},
+    pause(){dead=true;if(s){s.stop();g.disconnect()}},removeAttribute(){},load(){}};
+}
 function bgm(n){bgWant=n||'';if(bgWant&&!bgT) bgT=setInterval(bgTick,80)}
 function bgTick(){
   const on=bgWant&&!muted&&vol('b')>0&&!document.hidden&&$('#scrStory').classList.contains('on')&&!bgBad.has(bgWant),now=Date.now();let cur=bgL.find(x=>x.n===bgWant&&!x.end);
   if(cur&&(cur.el.ended||cur.el.currentTime>37.8)){cur.end=true;cur=null}
-  if(on&&!cur){const n=bgWant,el=new Audio(`sfx/story/${n}.mp3`);el.volume=0;el.onerror=()=>bgBad.add(n);bgL.push(cur={n,el,v:0,at:0})}
+  if(on&&!cur){const n=bgWant;bgL.push(cur={n,el:bgEl(n),v:0,at:0})}
   bgL=bgL.filter(x=>{const up=on&&x===cur;
     if(up&&x.el.paused&&now>x.at){x.at=now+1000;x.el.play().catch(()=>{})}   /* the browser may refuse before the first tap: try again later */
     if(!up||!x.el.paused) x.v=clamp(x.v+(up?.04:document.hidden?-1:-.04),0,1);x.el.volume=Math.sin(x.v*Math.PI/2)*vol('b')*(x.n.startsWith('train')?.4:.6);
