@@ -1142,8 +1142,9 @@ body.vmode #mdHow .hw{display:block}body.vmode #mdHow .hw img{width:100%;aspect-
 </style>
 </head>
 <body>
-<script src="data.js"></script>
-<script src="theme.js"></script>
+<!-- ?v= must change with every update: browsers keep old files for 10 minutes and would mix them with the new page -->
+<script src="data.js?v=2.3"></script>
+<script src="theme.js?v=2.3"></script>
 <div id="topBtns"><button id="vmodeBtn" class="btn ghost" title="โหมดอัดคลิปแนวตั้ง (TikTok 9:16)" aria-pressed="false">📱</button><button id="setBtn" class="btn ghost" title="ตั้งค่าเสียงและกราฟิก" aria-label="ตั้งค่า">⚙️</button><button id="mute" class="btn ghost" title="เปิด/ปิดเสียง">🔊</button></div>
 <div id="toast" role="status"></div>
 <!-- sandbox: hidden testing tools (bottom-left corner) -->
@@ -4851,9 +4852,11 @@ function initMenu(){
     const dx=Math.max(r.left-e.clientX,0,e.clientX-r.right),dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom);$('#mTop').classList.toggle('peek',Math.hypot(dx,dy)<70)});
   /* panels */
   setTimeout(()=>{$('#mUpdV').textContent='v'+UPDATES[0].v},0);   /* UPDATES is defined further down the file */
-  const how=m=>{$('#howBody').innerHTML=`<p class="hwIn">${HOWTO[m].t}</p>`+HOWTO[m].s.map(([p,t,d],i)=>`<section class="hw"><img src="howto/${p}.jpg" alt="" loading="lazy"><div><h3><b>${i+1}</b>${t}</h3><p>${d}</p></div></section>`).join('');
+  const how=m=>{$('#howBody').innerHTML=`<p class="hwIn">${HOWTO[m].t}</p>`+HOWTO[m].s.map(([p,t,d],i)=>`<section class="hw"><img src="${HOWPIC[p]}" alt=""><div><h3><b>${i+1}</b>${t}</h3><p>${d}</p></div></section>`).join('');
     $('#howBody').scrollTop=0;document.querySelectorAll('[data-how]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.how===m))};
-  document.querySelectorAll('[data-how]').forEach(b=>b.onclick=()=>how(b.dataset.how));$('#mHow').onclick=()=>{how('story');openPanel('mdHow')};
+  document.querySelectorAll('[data-how]').forEach(b=>b.onclick=()=>how(b.dataset.how));$('#mHow').onclick=()=>{
+    const go=()=>{how('story');openPanel('mdHow')};if(window.howOk) return go();
+    const s=document.createElement('script');s.src='howto.js?v='+UPDATES[0].v;s.onload=()=>{window.howOk=1;go()};s.onerror=()=>{s.remove();toast('โหลดวิธีเล่นไม่ได้ ลองเช็กอินเทอร์เน็ตแล้วกดใหม่')};document.head.append(s)};
   $('#mUpd').onclick=()=>openPanel('mdUpd');$('#mRp').onclick=()=>{renderReplays();openPanel('mdRp')};
   document.querySelectorAll('#menu .mModal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.mX')) m.classList.remove('on')})});
   /* starting a replay from its panel: close the panel first */
@@ -5027,6 +5030,6 @@ $('#sName').oninput=()=>{if(!state)return;state.name=$('#sName').value.trim()||'
 $('#sName').onblur=()=>{if(state){$('#sName').value=state.name}};
 $('#sName').onkeydown=e=>{if(e.key==='Enter')$('#sName').blur()};
 </script>
-<script src="story.js"></script>
+<script src="story.js?v=2.3"></script>
 </body>
 </html>
