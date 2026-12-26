@@ -46,6 +46,10 @@ main{min-width:0}
 @keyframes pop{0%{transform:scale(.6);opacity:.3}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 .wheelWrap{position:relative;width:min(88vw,420px,56vh);aspect-ratio:1}
 #wheel{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 6px #111119,0 0 40px rgba(0,0,0,.6)}
+/* the names on the wheel: real page text on top of the drawn slices (iPhones left Thai out of the drawing) */
+#wheelL{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;will-change:transform}
+#wheelL span{position:absolute;left:50%;top:50%;height:24px;margin-top:-12px;line-height:24px;box-sizing:border-box;transform-origin:0 50%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.7)}
+#wheelL .dk{color:#15151a;text-shadow:none}#wheelL .lk{color:rgba(255,255,255,.3);text-shadow:none}
 .hub{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a3a48,#141419 70%);box-shadow:0 0 0 5px #0b0b10,0 0 0 9px #2a2a38}
 .pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #fff;filter:drop-shadow(0 3px 3px rgba(0,0,0,.7));z-index:2}
 #desc{min-height:2.8em;max-width:520px;color:#d6d6e4;line-height:1.5}
@@ -1117,6 +1121,22 @@ body.vmode #scrBattle .banner{font-size:22px}body.vmode #scrBattle.ball:has(.ban
 #menu .mCar{display:flex;gap:18px;width:min(72%,600px)}#menu .mCar .mCard{position:relative;inset:auto;flex:1 1 0;min-width:0}
 body.vmode #menu .mCar{flex-direction:column;gap:12px;width:min(76%,340px);height:32cqh}
 @media (max-aspect-ratio:12/16){#menu .mCar{flex-direction:column;gap:12px;width:min(76%,340px);height:32cqh}}
+/* how to play: button under the two modes, picture + text steps */
+#menu #mHow{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);padding:8px 22px;font-size:15px}
+/* …it needs room: in portrait the cards sit higher and ranks 4-10 are only in the full Top 10 panel (tap its title); short screens get smaller cards */
+body.vmode #menu .mTitle{top:max(10cqh,56px)}body.vmode #menu .mCar{top:29cqh}body.vmode #menu .mRest{display:none}
+@media (max-aspect-ratio:12/16){#menu .mCar,body.vmode #menu .mCar{top:29cqh}#menu .mRest{display:none}}
+@container (max-height:700px) and (max-aspect-ratio:1/1){#menu .mTitle,body.vmode #menu .mTitle{top:56px!important}#menu .mCar,body.vmode #menu .mCar{top:26cqh!important}#menu .mCard .cd{display:none}#menu #mHow{top:calc(100% + 8px);padding:4px 20px}}
+@container (max-height:600px) and (max-aspect-ratio:1/1){#menu .mTitle,body.vmode #menu .mTitle{top:48px!important}#menu .mTitle .sub{display:none}#menu .mCard .ci{display:none}}
+@container (max-height:480px) and (min-aspect-ratio:1/1){#menu .mTitle{top:48px!important}#menu .mCar{top:150px!important;height:112px;width:58%!important}#menu .mCard .cd{display:none}#menu #mHow{top:calc(100% + 8px);padding:3px 20px}}
+#mdHow .hwTabs{display:flex;gap:8px;padding:10px 14px 0}#mdHow .hwTabs .btn{flex:1;padding:8px 6px;font-size:14px}#mdHow .hwTabs [aria-pressed=true]{background:#7b3ff2 padding-box!important;color:#fff}
+#mdHow .hwIn{margin:0 0 12px;font-size:14px;line-height:1.6}
+#mdHow .hw{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+#mdHow .hw img{flex:0 0 46%;width:46%;height:auto;aspect-ratio:1;object-fit:contain;object-position:top}
+#mdHow .hw>div{flex:1;min-width:0}#mdHow .hw h3{margin:0 0 6px;font-size:16px;line-height:1.4}#mdHow .hw h3 b{display:inline-block;min-width:24px;margin-right:8px;background:#7b3ff2;color:#fff;text-align:center}
+#mdHow .hw p{margin:0;font-size:14px;line-height:1.65;color:#cfcfdc}
+body.vmode #mdHow .hw{display:block}body.vmode #mdHow .hw img{width:100%;aspect-ratio:auto;margin-bottom:10px}
+@media (max-width:560px){#mdHow .hw{display:block}#mdHow .hw img{width:100%;aspect-ratio:auto;margin-bottom:10px}}
 /* short phones: everything moves up so the Top 10 box clears the mode dots */
 @media (max-aspect-ratio:12/16) and (max-height:700px){#menu .mTitle,body.vmode #menu .mTitle{top:56px}#menu .mCar,body.vmode #menu .mCar{top:26cqh}}
 </style>
@@ -1164,6 +1184,7 @@ body.vmode #menu .mCar{flex-direction:column;gap:12px;width:min(76%,340px);heigh
     <nav class="mCar" id="mCar" aria-label="เลือกโหมด">
       <button class="mCard front" id="storyBtn" data-i="0"><span class="ci">📖</span><span class="ct">Story Mode</span><span class="cd">ปั้นตัวละครแบบ RPG</span></button>
       <button class="mCard front" id="startBtn" data-i="1"><span class="ci">🎡</span><span class="ct">Solo Mode</span><span class="cd">สร้างตัวละคร แล้วสู้ให้ครบ 7 รอบ</span></button>
+      <button class="mPill2" id="mHow">📖 วิธีเล่น</button>
     </nav>
     <div class="mTop" id="mTop" aria-label="Top 10 ผู้เล่น"></div><button class="mPill" id="mTopPill">🏆 Top 10</button>
     <div class="mBtns"><button class="mPill2" id="mUpd">📝 อัปเดต <span class="nv" id="mUpdV"></span></button><button class="mPill2" id="mRp">🎬 Replay</button><button class="mPill2" id="mAuto" aria-pressed="false">🤖 ออโต้: ปิด</button></div>
@@ -1171,6 +1192,7 @@ body.vmode #menu .mCar{flex-direction:column;gap:12px;width:min(76%,340px);heigh
   <div class="mModal" id="mdTop" role="dialog" aria-modal="true" aria-label="Top 10"><div class="mBox"><div class="mHd"><span>🏆 Top 10 ผู้เล่น</span><button class="mX" aria-label="ปิด">✕</button></div><div class="mBody"><div class="upLog" id="lbBox" style="display:none"></div><div class="mEmpty" id="lbEmpty">ยังไม่มีใครติดอันดับ — เล่นโหมดปกติให้ติด Top 10!</div></div></div></div>
   <div class="mModal" id="mdRp" role="dialog" aria-modal="true" aria-label="Replay"><div class="mBox"><div class="mHd"><span>🎬 Replay</span><button class="mX" aria-label="ปิด">✕</button></div><div class="mBody"><div class="upLog" id="rpLog" style="display:none"></div><div class="mEmpty" id="rpEmpty">ยังไม่มี Replay — เล่นจบเกมแล้วจะบันทึกไว้ให้ดูย้อนหลัง</div></div></div></div>
   <div class="mModal" id="mdUpd" role="dialog" aria-modal="true" aria-label="อัปเดตล่าสุด"><div class="mBox"><div class="mHd"><span>📝 อัปเดตล่าสุด</span><button class="mX" aria-label="ปิด">✕</button></div><div class="mBody" id="mUpdList"></div></div></div>
+  <div class="mModal" id="mdHow" role="dialog" aria-modal="true" aria-label="วิธีเล่น"><div class="mBox"><div class="mHd"><span>📖 วิธีเล่น</span><button class="mX" aria-label="ปิด">✕</button></div><div class="hwTabs"><button class="btn ghost" data-how="story">Story Mode</button><button class="btn ghost" data-how="solo">Solo Mode</button></div><div class="mBody" id="howBody"></div></div></div>
 </div>
 <div id="fadeBlack"></div>
 <div id="app" class="nosheet">
@@ -1185,7 +1207,7 @@ body.vmode #menu .mCar{flex-direction:column;gap:12px;width:min(76%,340px);heigh
   <section id="scrSpin" class="scr">
     <div class="pillRow"><div class="pill"><span class="emo" id="pillE">🎡</span><span class="cat" id="pillT">หมวด</span></div><button class="iconbtn" id="listBtn" title="ดูว่าในวงล้อนี้มีอะไรบ้าง" aria-label="ดูรายการในวงล้อ">📋</button></div>
     <div id="result">???</div>
-    <div class="wheelWrap"><canvas id="wheel"></canvas><div class="pointer"></div><div class="hub"></div></div>
+    <div class="wheelWrap"><canvas id="wheel"></canvas><div id="wheelL" aria-hidden="true"></div><div class="pointer"></div><div class="hub"></div></div>
     <div id="desc"></div>
     <div class="spinRow"><button class="btn" id="spinBtn">🎡 หมุน!</button><button id="autoBtn" aria-pressed="false" aria-label="หมุนอัตโนมัติ">🤖</button></div>
   </section>
@@ -1586,16 +1608,16 @@ function sizeCanvas(){
   if(!s) return;
   cv.width=Math.round(s*d);cv.height=Math.round(s*d);drawWheel();
 }
-window.addEventListener('resize',sizeCanvas);
-/* a letter shape that arrives after the wheel was drawn (iPhone draws nothing until then): draw it again */
+window.addEventListener('resize',sizeCanvas);new ResizeObserver(sizeCanvas).observe(cv);   /* the wheel also changes size when the page around it does */
+/* letters that arrive after the wheel was built have another width: fit the names again */
 document.fonts.addEventListener('loadingdone',()=>{W.cache=null;drawWheel()});
-/* The slices and labels (Thai text + emoji + text shadow) are expensive to draw,
-   so they're rendered once into an offscreen canvas; each animation frame only
-   rotates that image. */
+/* The slices are rendered once into an offscreen canvas and the names once as page text;
+   each animation frame only rotates the two. */
 function drawWheel(){
   const S=cv.width;
   if(!S) return;
-  if(!W.cache||W.cache.width!==S) W.cache=renderWheelImage(S);
+  if(!W.cache||W.cache.width!==S){W.cache=renderWheelImage(S);wheelLabels()}
+  $('#wheelL').style.transform=`rotate(${W.rot}rad)`;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,S,S);
   ctx.translate(S/2,S/2);ctx.rotate(W.rot);
   ctx.drawImage(W.cache,-S/2,-S/2);
@@ -1611,21 +1633,17 @@ function renderWheelImage(S){
     ctx.fillStyle=it.color;ctx.fill();
     ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=d;ctx.stroke();
   });
-  W.items.forEach((it,i)=>{
-    const [a,b]=W.angles[i],ang=b-a;
-    if(ang<0.045) return;
-    let fs=Math.min(15*d,Math.max(8*d,ang*R*0.42));const font=()=>ctx.font=`600 ${fs}px FWI,Prompt, system-ui, sans-serif`;
-    ctx.save();ctx.rotate((a+b)/2);
-    font();
-    ctx.textAlign='right';ctx.textBaseline='middle';
-    ctx.fillStyle=it.locked?'rgba(255,255,255,.3)':it.dark?'#15151a':'#fff';
-    if(!it.dark&&!it.locked){ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=3*d;}
-    let t=it.label;const maxW=R*0.64,w=ctx.measureText(t).width;
-    if(w>maxW){fs=Math.max(8*d,fs*maxW/w*.99);font()}   /* long names: smaller letters first, cut only if still too long */
-    if(ctx.measureText(t).width>maxW){while(t.length>2&&ctx.measureText(t+'…').width>maxW)t=t.slice(0,-1);t+='…';}
-    ctx.fillText(t,R-10*d,0);ctx.restore();
-  });
   return off;
+}
+function wheelLabels(){
+  const box=$('#wheelL'),R=cv.clientWidth/2-2,L=R-10,pad=L-R*.64,all=[];box.textContent='';
+  W.items.forEach((it,i)=>{
+    const [a,b]=W.angles[i],ang=b-a;if(ang<.045) return;
+    const s=document.createElement('span'),fs=Math.min(15,Math.max(8,ang*R*.42));s.textContent=it.label;s.className=it.locked?'lk':it.dark?'dk':'';
+    s.style.cssText=`width:${L}px;padding-left:${pad}px;font-size:${fs}px;transform:rotate(${(a+b)/2}rad)`;box.append(s);all.push([s,fs]);
+  });
+  /* long names: smaller letters first, cut only if still too long */
+  all.map(([s,fs])=>[s,fs,s.scrollWidth-pad]).forEach(([s,fs,w])=>{if(w>R*.64+1) s.style.fontSize=Math.max(8,fs*R*.64/w*.98)+'px'});
 }
 function indexAt(rot){
   const a=mod(-Math.PI/2-rot,TAU);
@@ -4833,6 +4851,9 @@ function initMenu(){
     const dx=Math.max(r.left-e.clientX,0,e.clientX-r.right),dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom);$('#mTop').classList.toggle('peek',Math.hypot(dx,dy)<70)});
   /* panels */
   setTimeout(()=>{$('#mUpdV').textContent='v'+UPDATES[0].v},0);   /* UPDATES is defined further down the file */
+  const how=m=>{$('#howBody').innerHTML=`<p class="hwIn">${HOWTO[m].t}</p>`+HOWTO[m].s.map(([p,t,d],i)=>`<section class="hw"><img src="howto/${p}.jpg" alt="" loading="lazy"><div><h3><b>${i+1}</b>${t}</h3><p>${d}</p></div></section>`).join('');
+    $('#howBody').scrollTop=0;document.querySelectorAll('[data-how]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.how===m))};
+  document.querySelectorAll('[data-how]').forEach(b=>b.onclick=()=>how(b.dataset.how));$('#mHow').onclick=()=>{how('story');openPanel('mdHow')};
   $('#mUpd').onclick=()=>openPanel('mdUpd');$('#mRp').onclick=()=>{renderReplays();openPanel('mdRp')};
   document.querySelectorAll('#menu .mModal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.mX')) m.classList.remove('on')})});
   /* starting a replay from its panel: close the panel first */

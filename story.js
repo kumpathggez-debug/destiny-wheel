@@ -88,6 +88,8 @@ body.stFight #arenaBox{background-image:var(--stBg)!important;background-size:co
 .stSlot{background:var(--panel2);border:1.5px solid var(--rc,var(--line));border-radius:12px;padding:8px;text-align:center;font-size:12.5px;line-height:1.35;min-width:0;overflow-wrap:anywhere}.stSlot .ie{font-size:26px;display:block}
 .stItem{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--rc);border-radius:12px;padding:8px 10px;margin-top:7px;font-size:13px}
 .stItem .ie{font-size:28px}.stItem .in{flex:1;min-width:0;line-height:1.4}.stItem .in b{color:var(--rc)}.stItem .ac{display:flex;flex-direction:column;gap:5px;flex:none}
+/* narrow screens: the buttons go under the text, side by side */
+@media (max-width:480px){.stItem{flex-wrap:wrap}.stItem .ac{flex:1 1 100%;flex-direction:row;justify-content:center}.stItem .ac .btn{flex:1}}body.vmode .stItem{flex-wrap:wrap}body.vmode .stItem .ac{flex:1 1 100%;flex-direction:row;justify-content:center}body.vmode .stItem .ac .btn{flex:1}
 .stTB{position:relative;height:34px;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#5a2230 0 30%,#6b5a1d 30% 42%,#1f7a45 42% 58%,#6b5a1d 58% 70%,#5a2230 70%);margin:10px 0}
 .stTB i{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 10px #fff}
 .stPick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.stPick button{font:inherit;font-size:12px;color:var(--text);background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:8px 2px;cursor:pointer}.stPick button.on{border-color:var(--gold)}.stPick span{display:block;font-size:20px}
